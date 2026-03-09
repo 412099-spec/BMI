@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>現代化 BMI 計算機</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* 深色調莫蘭迪色系 */
+        :root {
+            --bg-gradient: linear-gradient(135deg, #7e8c8d 0%, #5a6b66 100%);
+            --card-bg: #ffffff;
+            --primary-muted: #84969c;
+            --secondary-muted: #b0b9be;
+            --text-main: #4a555c;
+            --accent-soft: #f0f2f1;
+            --danger-muted: #d9a89e;
+            --success-muted: #a7c7aa;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            color: var(--text-main);
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        .glass-card {
+            background: var(--card-bg);
+            border-radius: 28px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .input-group label {
+            color: var(--primary-muted);
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-bottom: 0.4rem;
+            display: block;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        input {
+            background-color: var(--accent-soft);
+            border: 1px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary-muted);
+            background-color: #fff;
+            box-shadow: 0 0 0 4px rgba(132, 150, 156, 0.2);
+        }
+
+        .btn-calculate {
+            background-color: var(--primary-muted);
+            color: white;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .btn-calculate:hover {
+            background-color: #6d7f85;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .result-box {
+            display: none;
+            animation: slideUp 0.6s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+        }
+
+        .bmi-legend {
+            font-size: 0.75rem;
+            border-top: 1px solid #edf2f7;
+            margin-top: 1.5rem;
+            padding-top: 1.25rem;
+        }
+
+        .legend-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 3px 0;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-6">
+
+    <div class="glass-card w-full max-w-md p-10">
+        <div class="text-center mb-10">
+            <h1 class="text-3xl font-bold tracking-tight text-gray-700">BMI 健康評估</h1>
+            <div class="h-1 w-12 bg-[#84969c] mx-auto mt-3 rounded-full"></div>
+            <p class="text-gray-400 text-sm mt-3 font-medium">Professional Body Mass Index</p>
+        </div>
+
+        <form id="bmiForm" class="space-y-6">
+            <!-- 性別選擇 -->
+            <div class="input-group">
+                <label>性別選擇 Gender</label>
+                <div class="flex gap-4">
+                    <label class="flex-1 cursor-pointer">
+                        <input type="radio" name="gender" value="male" checked class="hidden peer">
+                        <div class="p-3 text-center border-2 border-transparent rounded-xl peer-checked:bg-[#84969c] peer-checked:text-white text-gray-500 bg-gray-50 transition-all font-bold">
+                            男性
+                        </div>
+                    </label>
+                    <label class="flex-1 cursor-pointer">
+                        <input type="radio" name="gender" value="female" class="hidden peer">
+                        <div class="p-3 text-center border-2 border-transparent rounded-xl peer-checked:bg-[#d9a89e] peer-checked:text-white text-gray-500 bg-gray-50 transition-all font-bold">
+                            女性
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-4">
+                <!-- 年齡 -->
+                <div class="input-group">
+                    <label for="age">年齡</label>
+                    <input type="number" id="age" min="2" max="100" value="25" class="w-full p-3 rounded-xl font-semibold text-gray-600" required>
+                </div>
+                <!-- 身高 -->
+                <div class="input-group">
+                    <label for="height">身高(cm)</label>
+                    <input type="number" id="height" step="0.1" placeholder="170" class="w-full p-3 rounded-xl font-semibold text-gray-600" required>
+                </div>
+                <!-- 體重 -->
+                <div class="input-group">
+                    <label for="weight">體重(kg)</label>
+                    <input type="number" id="weight" step="0.1" placeholder="60" class="w-full p-3 rounded-xl font-semibold text-gray-600" required>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-calculate w-full py-4 rounded-xl font-bold text-lg mt-2 tracking-widest uppercase">
+                Analyze Now
+            </button>
+        </form>
+
+        <!-- 結果顯示區 -->
+        <div id="resultArea" class="result-box mt-10 p-8 rounded-3xl bg-gray-50 shadow-inner">
+            <div class="text-center">
+                <span class="text-[10px] text-gray-400 font-black uppercase tracking-[0.2em]">Current BMI</span>
+                <div id="bmiValue" class="text-6xl font-black my-2 text-gray-700 tracking-tighter">22.5</div>
+                <div id="bmiStatus" class="inline-block px-6 py-2 rounded-full text-xs font-black mt-2 shadow-sm tracking-widest uppercase">
+                    Normal
+                </div>
+            </div>
+            
+            <p id="bmiAdvice" class="text-xs text-gray-500 mt-6 text-center leading-relaxed font-medium px-2">
+                維持健康的飲食與運動習慣是保持體態的最佳方式。
+            </p>
+
+            <!-- BMI 區間對照表 -->
+            <div class="bmi-legend">
+                <p class="font-black text-[10px] text-gray-400 mb-3 tracking-widest uppercase">BMI 參考指標 (成年人)</p>
+                <div class="legend-item text-orange-400">
+                    <span class="font-bold">體重過輕</span>
+                    <span class="font-mono">< 18.5</span>
+                </div>
+                <div class="legend-item text-green-500">
+                    <span class="font-bold">正常範圍</span>
+                    <span class="font-mono">18.5 – 24</span>
+                </div>
+                <div class="legend-item text-yellow-600">
+                    <span class="font-bold">異常過重</span>
+                    <span class="font-mono">24 – 27</span>
+                </div>
+                <div class="legend-item text-red-400">
+                    <span class="font-bold">肥胖等級</span>
+                    <span class="font-mono">> 27</span>
+                </div>
+                <p class="text-[9px] text-gray-400 mt-4 text-center italic">* 2-19 歲青少年需對照百分位生長曲線表</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('bmiForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const age = parseInt(document.getElementById('age').value);
+            const heightCm = parseFloat(document.getElementById('height').value);
+            const weightKg = parseFloat(document.getElementById('weight').value);
+            const gender = document.querySelector('input[name="gender"]:checked').value;
+
+            if (!heightCm || !weightKg) return;
+
+            const heightM = heightCm / 100;
+            const bmi = (weightKg / (heightM * heightM)).toFixed(1);
+
+            displayResult(bmi, age, gender);
+        });
+
+        function displayResult(bmi, age, gender) {
+            const resultArea = document.getElementById('resultArea');
+            const bmiValueDisplay = document.getElementById('bmiValue');
+            const bmiStatusDisplay = document.getElementById('bmiStatus');
+            const bmiAdviceDisplay = document.getElementById('bmiAdvice');
+
+            bmiValueDisplay.innerText = bmi;
+            resultArea.style.display = 'block';
+
+            let status = '';
+            let colorClass = '';
+            let advice = '';
+
+            if (age >= 20) {
+                if (bmi < 18.5) {
+                    status = '體重過輕';
+                    colorClass = 'bg-orange-100 text-orange-600';
+                    advice = '體重偏輕，建議攝取充足熱量，並配合重力訓練增加肌肉量。';
+                } else if (bmi < 24) {
+                    status = '理想體重';
+                    colorClass = 'bg-green-100 text-green-600';
+                    advice = '做得好！您的數據處於健康區間，請維持目前的健康生活型態。';
+                } else if (bmi < 27) {
+                    status = '體重過重';
+                    colorClass = 'bg-yellow-100 text-yellow-600';
+                    advice = '建議檢視日常飲食結構，適量增加有氧運動以提升基礎代謝。';
+                } else {
+                    status = '肥胖預警';
+                    colorClass = 'bg-red-100 text-red-600';
+                    advice = '為了您的健康，建議尋求專業醫師指導，進行有計劃的減重管理。';
+                }
+            } else {
+                status = '成長評估中';
+                colorClass = 'bg-blue-100 text-blue-600';
+                advice = `對於 ${age} 歲的${gender === 'male' ? '男孩' : '女孩'}，BMI 解讀需依據衛福部生長曲線百分位。若落於 85-95 百分位即視為過重。`;
+            }
+
+            bmiStatusDisplay.innerText = status;
+            bmiStatusDisplay.className = `inline-block px-6 py-2 rounded-full text-xs font-black mt-2 shadow-sm tracking-widest uppercase ${colorClass}`;
+            bmiAdviceDisplay.innerText = advice;
+        }
+    </script>
+</body>
+</html>
